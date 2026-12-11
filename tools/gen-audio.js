@@ -14,14 +14,20 @@ C.ALL.forEach((q) => { texts.push(C.ask(q)); texts.push(C.explain(q).join(' '));
 C.TOPICS.forEach((t) => texts.push(t.tip));
 Object.values(C.PHRASES).forEach((p) => (Array.isArray(p) ? texts.push(...p) : texts.push(p)));
 
+/* Sửa chữ mà giọng Linh (macOS) đọc sai. Chỉ áp dụng cho bản đọc, không đổi chữ hiển thị.
+   - "bé" bị đọc thành "bớ" -> viết "béé" thì đọc đúng "bé" (đã nghe lại bằng Whisper). */
+const TTS_FIX = [[/(^|[^\p{L}])([Bb])é(?![\p{L}])/gu, '$1$2éé']];
+const forTts = (t) => TTS_FIX.reduce((acc, [re, to]) => acc.replace(re, to), t);
+
 const manifest = {};
 const rows = [];
 texts.forEach((t) => {
   const spoken = C.speak(t);
   if (!spoken || manifest[spoken]) return;
-  const file = crypto.createHash('md5').update(spoken).digest('hex').slice(0, 12) + '.mp3';
+  const tts = forTts(spoken);
+  const file = crypto.createHash('md5').update(tts).digest('hex').slice(0, 12) + '.mp3';
   manifest[spoken] = file;
-  rows.push(`${file}\t${spoken}`);
+  rows.push(`${file}\t${tts}`);
 });
 fs.mkdirSync(path.join(root, 'audio'), { recursive: true });
 fs.writeFileSync(path.join(root, 'audio/manifest.json'), JSON.stringify(manifest));
