@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn thi Toán lớp 1</title>
+<meta name="claude:search" content="Webapp ôn thi Toán lớp 1 cuối học kì I với chú mèo Mướp dẫn bài. Trẻ xem bài giảng hoạt hình có thuyết minh tiếng Việt cho 9 dạng bài, luyện tập từng dạng với bàn phím số to, rồi làm 3 đề ôn có chấm điểm và lời giải. Giao diện trên nền giấy vở ô li, màu tươi, nhân vật vẽ tay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-apple" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="94" rx="30" ry="5" fill="#000" opacity=".1"/>
+      <path d="M50 28c-10-8-36-8-38 22 -2 26 18 44 30 42 4 0 6-2 8-2s4 2 8 2c12 2 32-16 30-42C86 20 60 20 50 28z" fill="currentColor"/>
+      <path d="M50 28c-10-8-36-8-38 22 -1 14 5 26 13 34C18 70 18 48 30 38c8-6 16-6 20-4z" fill="#000" opacity=".12"/>
+      <ellipse cx="34" cy="44" rx="7" ry="11" fill="#fff" opacity=".45" transform="rotate(25 34 44)"/>
+      <path d="M50 30c0-10 2-16 6-22" stroke="#6b3d1e" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M56 16c8-10 22-10 26-6-6 10-18 12-26 6z" fill="#4caf50"/>
+    </symbol>
+    <symbol id="i-balloon" viewBox="0 0 100 140">
+      <path d="M50 96c-2 14 6 22 0 42" stroke="#8a7f9e" stroke-width="2.5" fill="none"/>
+      <ellipse cx="50" cy="48" rx="34" ry="42" fill="currentColor"/>
+      <path d="M84 48c0 23-15 42-34 42 8-6 22-18 22-42S60 10 50 6c19 0 34 19 34 42z" fill="#000" opacity=".13"/>
+      <ellipse cx="36" cy="30" rx="7" ry="13" fill="#fff" opacity=".5" transform="rotate(20 36 30)"/>
+      <path d="M44 92h12l-6 8z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-candy" viewBox="0 0 100 100">
+      <path d="M26 50 4 32v36zM74 50l22-18v36z" fill="currentColor" opacity=".75"/>
+      <circle cx="50" cy="50" r="26" fill="currentColor"/>
+      <path d="M32 40c10 6 26 6 36 0M30 54c12 8 28 8 40 0" stroke="#fff" stroke-width="5" fill="none" opacity=".65" stroke-linecap="round"/>
+      <ellipse cx="40" cy="36" rx="6" ry="4" fill="#fff" opacity=".6"/>
+    </symbol>
+    <symbol id="i-bird" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="92" rx="26" ry="4" fill="#000" opacity=".1"/>
+      <path d="M18 60c0-22 16-38 36-38s30 14 30 30c0 20-18 34-38 34-16 0-28-10-28-26z" fill="currentColor"/>
+      <path d="M30 58c8-2 22 4 26 16-14 4-26-4-26-16z" fill="#000" opacity=".15"/>
+      <path d="M82 46l14 6-14 6z" fill="#ffb020"/>
+      <circle cx="68" cy="42" r="5" fill="#2a2250"/><circle cx="70" cy="40" r="1.8" fill="#fff"/>
+      <path d="M40 86v8M54 86v8" stroke="#ffb020" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-hen" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="94" rx="30" ry="4" fill="#000" opacity=".1"/>
+      <path d="M58 22c-4-10 8-14 10-6 4-8 14-2 8 6z" fill="#e53935"/>
+      <path d="M14 56c0-6 4-10 8-8 6-16 24-18 30-12 2-10 12-16 22-12 10 4 12 16 8 26 4 20-12 38-34 38S14 76 14 56z" fill="currentColor" stroke="#2a2250" stroke-opacity=".18" stroke-width="2"/>
+      <path d="M34 60c8-4 22 0 26 12-14 6-28 0-26-12z" fill="#000" opacity=".12"/>
+      <path d="M82 36l12 4-12 5z" fill="#ffb020"/>
+      <circle cx="72" cy="34" r="4" fill="#2a2250"/>
+      <path d="M78 44c4 2 4 8 0 10" fill="#e53935"/>
+      <path d="M42 88v8M56 88v8" stroke="#ffb020" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-flower" viewBox="0 0 100 100">
+      <path d="M50 56v40" stroke="#3e9b3a" stroke-width="6" stroke-linecap="round"/>
+      <path d="M50 80c10-12 22-10 26-6-8 10-18 10-26 6z" fill="#4caf50"/>
+      <g fill="currentColor"><circle cx="50" cy="20" r="15"/><circle cx="74" cy="38" r="15"/><circle cx="64" cy="64" r="15"/><circle cx="36" cy="64" r="15"/><circle cx="26" cy="38" r="15"/></g>
+      <circle cx="50" cy="44" r="12" fill="#ffc93c"/><circle cx="46" cy="40" r="4" fill="#fff" opacity=".6"/>
+    </symbol>
+    <symbol id="i-kid" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="96" rx="24" ry="4" fill="#000" opacity=".1"/>
+      <path d="M26 96c0-20 10-32 24-32s24 12 24 32z" fill="currentColor"/>
+      <circle cx="50" cy="40" r="22" fill="#ffd9b8"/>
+      <path d="M28 38c0-16 10-24 22-24s24 8 22 26c-6-8-16-10-24-10-8 0-14 4-20 8z" fill="#3b2a24"/>
+      <circle cx="42" cy="44" r="3" fill="#2a2250"/><circle cx="58" cy="44" r="3" fill="#2a2250"/>
+      <path d="M44 52q6 5 12 0" stroke="#2a2250" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="36" cy="51" r="3.5" fill="#ff8a8a" opacity=".55"/><circle cx="64" cy="51" r="3.5" fill="#ff8a8a" opacity=".55"/>
+    </symbol>
+    <symbol id="i-fish" viewBox="0 0 100 100">
+      <path d="M14 50c14-22 44-26 64 0-20 26-50 22-64 0z" fill="currentColor"/>
+      <path d="M76 50l18-14v28z" fill="currentColor"/>
+      <path d="M30 56c14 10 34 8 46-6-14 18-40 18-46 6z" fill="#000" opacity=".12"/>
+      <circle cx="30" cy="46" r="4" fill="#2a2250"/>
+    </symbol>
+    <symbol id="i-orange" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="94" rx="28" ry="4" fill="#000" opacity=".1"/>
+      <circle cx="50" cy="54" r="36" fill="currentColor"/>
+      <path d="M86 54c0 20-16 36-36 36 14-6 26-18 26-36S66 24 54 18c18 2 32 18 32 36z" fill="#000" opacity=".12"/>
+      <ellipse cx="36" cy="40" rx="7" ry="10" fill="#fff" opacity=".45" transform="rotate(30 36 40)"/>
+      <path d="M50 20c4-8 14-12 22-8-6 8-14 10-22 8z" fill="#4caf50"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 100 100">
+      <path d="M50 6l13 28 30 4-22 21 6 30-27-15-27 15 6-30L7 38l30-4z" fill="currentColor" stroke="#2a2250" stroke-opacity=".15" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M50 18l8 18 18 3" stroke="#fff" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-crown" viewBox="0 0 100 70">
+      <path d="M8 60 4 14l26 22L50 4l20 32 26-22-4 46z" fill="#ffc93c" stroke="#d99400" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="50" cy="44" r="6" fill="#ff6b57"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#22b573"/><path d="M28 52l15 15 30-32" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#f0503c"/><path d="M33 33l34 34M67 33 33 67" stroke="#fff" stroke-width="11" stroke-linecap="round"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5c1.5 1 1.5 6 0 7M18.5 6c3 2.5 3 9.5 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5.5" y="4" width="4.5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="4.5" height="16" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 5v14L8 12z" fill="currentColor"/><rect x="5" y="5" width="3" height="14" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 5v14l10-7z" fill="currentColor"/><rect x="16" y="5" width="3" height="14" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M4 3.5v5h5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" fill="currentColor"/><rect x="9" y="17.5" width="6" height="2" rx="1" fill="currentColor"/><rect x="10" y="20.5" width="4" height="1.6" rx=".8" fill="currentColor"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="bar" id="bar">
+  <a class="brand" href="#home" aria-label="Về trang chủ"><span class="brand-cat" id="brandCat"></span><span>Toán lớp 1 cùng Mướp</span></a>
+  <button class="icon-btn" id="muteBtn" type="button" aria-label="Tắt tiếng"><svg><use href="#i-speaker"/></svg></button>
+</header>
+<main id="app" aria-live="polite">
+  <p class="loading">Đang mở bài học…</p>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script src="audio/manifest.js"></script>
+<script src="js/content.js"></script>
+<script src="js/art.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
