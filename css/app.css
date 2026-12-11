@@ -403,3 +403,10 @@ mark.plus{background:var(--okbg)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
 }
+
+/* Các bước giải */
+.ex.sm{font-size:clamp(24px,3.8vw,40px)}
+.ways{display:flex;flex-wrap:wrap;justify-content:center;gap:10px clamp(16px,3vw,36px)}
+.step-tag{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:5px 16px;font:800 clamp(15px,1.9vw,20px)/1.2 var(--disp)}
+.rule.soft{background:#fff;border-style:dashed;box-shadow:none;transform:rotate(.8deg);font-size:clamp(15px,1.9vw,19px)}
+.rule + .rule{margin-top:-4px}

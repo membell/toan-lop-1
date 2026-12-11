@@ -197,17 +197,7 @@
           `${q.a[0]} ${q.a[1]} ${q.a[2]} = ${r}.`,
         ];
       }
-      case 'multi': {
-        const ok = solutions(q).map((s) => s[0]);
-        const last = Math.min(MAXN, Math.max(...ok) + 1);
-        const lines = ['Thử lần lượt từng số, bắt đầu từ 0.'];
-        for (let v = 0; v <= last; v++) {
-          const t = tryLine(q.e, v);
-          lines.push(`Thử ${v}: ${t.lines.join(' ')} ${t.verdict}`.replace(/\.\s*$/, '') + (t.ok ? '. Được.' : '. Không được.'));
-        }
-        lines.push(`Vậy các số cần điền là: ${ok.join(', ')}.`);
-        return lines;
-      }
+      case 'multi': return explainBlank(q.e, { all: true }) || explainTrial(q.e, true);
       default: return [];
     }
   }
@@ -219,12 +209,147 @@
       const head = side.length > 3 ? ['Tính lần lượt từ trái sang phải.'] : [];
       return head.concat(st.out, [`Vậy điền ${st.v}.`]);
     }
-    const sols = solutions({ e }).map((s) => s[0]);
+    return explainBlank(e, { forced }) || explainTrial(e, false, forced);
+  }
+
+  /* ---------- Giải ô trống từng bước, không đoán ---------- */
+  const DOTS = '...';
+  const inRange = (x) => Number.isInteger(x) && x >= 0 && x <= MAXN;
+  const listVi = (a) => (a.length < 2 ? String(a[0]) : `${a.slice(0, -1).join(', ')} và ${a[a.length - 1]}`);
+
+  /* Nhận dạng: một vế là "số dấu ô trống" (hoặc "ô trống dấu số"), các vế còn lại không có ô trống */
+  function parseBlank(e) {
+    const { sides, cmps } = split(toks(e));
+    const bi = sides.findIndex((x) => x.includes('_'));
+    if (bi < 0 || sides.filter((x) => x.includes('_')).length !== 1) return null;
+    const sd = sides[bi];
+    if (sd.length !== 3 || !isOp(sd[1]) || sd.filter((t) => t === '_').length !== 1) return null;
+    const [a, op, b] = sd;
+    return {
+      sides, cmps, bi, a, op, b,
+      pos: a === '_' ? 0 : 2,
+      up: !(op === '-' && b === '_'), // ô trống tăng thì kết quả tăng?
+      str: `${a === '_' ? DOTS : a} ${op} ${b === '_' ? DOTS : b}`,
+    };
+  }
+
+  /* Phép tính có ô trống bằng r: tìm ô trống bằng phép tính ngược */
+  function solveEq(p, r) {
+    if (p.op === '+') {
+      const k = +(p.pos === 0 ? p.b : p.a);
+      return { x: r - k, ask: `${r} gồm ${k} và mấy?`, how: `${r} - ${k} = ${r - k}.`, rule: `${k} cộng với mấy thì được kết quả? Lấy kết quả trừ đi ${k}` };
+    }
+    if (p.pos === 0) {
+      const k = +p.b;
+      return { x: r + k, ask: `Số nào bớt đi ${k} thì còn ${r}?`, how: `${r} + ${k} = ${r + k}.`, rule: `số nào bớt đi ${k} thì còn kết quả? Lấy kết quả cộng thêm ${k}` };
+    }
+    const a = +p.a;
+    return { x: a - r, ask: `${a} bớt đi mấy thì còn ${r}?`, how: `${a} - ${r} = ${a - r}.`, rule: `${a} bớt đi mấy thì còn kết quả? Lấy ${a} trừ đi kết quả` };
+  }
+
+  /* Dòng kiểm tra lại với số v */
+  function checkLine(e, v) {
+    const t = tryLine(e, v);
+    const { cmps } = split(toks(e));
+    if (cmps.length === 2 && cmps[0] === cmps[1] && t.lines.length) {
+      const vals = split(sub(e, [v])).sides.map(evalSide);
+      return `Kiểm tra: ${t.lines.join(' ')} ${vals.join(` ${cmps[0]} `)}. Đúng rồi!`;
+    }
+    if (!/[<>]/.test(e) && t.lines.length) return `Kiểm tra: ${t.lines.join(' ').replace(/\.$/, '')}. Đúng rồi!`;
+    return `Kiểm tra: ${t.lines.join(' ').replace(/\.$/, '')}, ${t.verdict.replace(/\.$/, '')}. Đúng rồi!`;
+  }
+
+  /* Tính sẵn vế không có ô trống (nếu là phép tính) */
+  function otherSide(p, i, out) {
+    const sd = p.sides[i];
+    const st = sideSteps(sd);
+    if (st.out.length) out.push(`Tính vế kia trước: ${st.out.join(' ')}`);
+    return evalSide(sd);
+  }
+
+  function closing(e, sols, o, lines) {
+    if (o.all) {
+      lines.push(`Vậy điền tất cả các số: ${listVi(sols)}.`);
+      lines.push(checkLine(e, sols[0]));
+      return lines;
+    }
+    const v = o.forced !== undefined ? o.forced : sols[0];
+    if (o.forced !== undefined && sols.length > 1) lines.push(`Trong các đáp án, chỉ có số ${v} nằm trong các số đó.`);
+    else if (sols.length > 1) lines.push('Con điền số nào trong các số đó cũng đúng.');
+    lines.push(checkLine(e, v));
+    return lines;
+  }
+
+  function explainBlank(e, o) {
+    const p = parseBlank(e);
+    if (!p) return null;
+    const sols = solutions({ e }).map((x) => x[0]);
+    if (!sols.length) return null;
+    if (p.cmps.length === 1) return explainSingle(e, p, sols, o);
+    if (p.cmps.length === 2 && p.bi === 1) return explainChain(e, p, sols, o);
+    return null;
+  }
+
+  function explainSingle(e, p, sols, o) {
+    const lines = [];
+    const k = otherSide(p, 1 - p.bi, lines);
+    const FLIP = { '<': '>', '>': '<', '=': '=' };
+    const rel = p.bi === 0 ? p.cmps[0] : FLIP[p.cmps[0]];
+    const eq = solveEq(p, k);
+    if (!inRange(eq.x)) return null;
+    if (rel === '=') {
+      lines.push(`${p.str} = ${k}. ${eq.ask}`, `Lấy ${eq.how}`, `Vậy điền số ${eq.x}.`, checkLine(e, eq.x));
+      return lines;
+    }
+    lines.push(`Bước 1: coi như dấu bằng: ${p.str} = ${k}. ${eq.ask} ${eq.how}`);
+    const bigger = (rel === '>') === p.up;
+    let why;
+    if (p.up) why = rel === '<' ? `đề cần kết quả bé hơn ${k}, nên ô trống phải bé hơn ${eq.x}.` : `đề cần kết quả lớn hơn ${k}, nên ô trống phải lớn hơn ${eq.x}.`;
+    else why = rel === '>' ? `muốn còn lại nhiều hơn ${k} thì phải bớt đi ít hơn ${eq.x}.` : `muốn còn lại ít hơn ${k} thì phải bớt đi nhiều hơn ${eq.x}.`;
+    lines.push(`Bước 2: ${why}`);
+    const word = bigger ? 'lớn hơn' : 'bé hơn';
+    const where = bigger && sols[sols.length - 1] === MAXN ? ' trong phạm vi 10' : '';
+    lines.push(sols.length > 1
+      ? `Bước 3: các số ${word} ${eq.x}${where} là ${listVi(sols)}.`
+      : `Bước 3: số ${word} ${eq.x}${where} là số ${sols[0]}.`);
+    return closing(e, sols, o, lines);
+  }
+
+  function explainChain(e, p, sols, o) {
+    const lines = [];
+    const v0 = otherSide(p, 0, lines), v2 = otherSide(p, 2, lines);
+    const [c0, c1] = p.cmps;
+    if (c0 !== c1 || c0 === '=') return null;
+    const lo = c0 === '<' ? v0 : v2, hi = c0 === '<' ? v2 : v0;
+    const rs = [];
+    for (let r = lo + 1; r < hi; r++) rs.push(r);
+    lines.push(`Bước 1: kết quả của ${p.str} phải lớn hơn ${lo} và bé hơn ${hi}. ${rs.length > 1 ? 'Các số' : 'Số'} nằm giữa ${lo} và ${hi} là ${listVi(rs)}.`);
+    const rule = solveEq(p, rs[0]).rule;
+    lines.push(`Bước 2: tìm ô trống. ${rule[0].toUpperCase()}${rule.slice(1)}.`);
+    rs.forEach((r) => {
+      const eq = solveEq(p, r);
+      lines.push(inRange(eq.x) ? `Để được ${r}: ${eq.how}` : `Để được ${r}: không có số nào.`);
+    });
+    lines.push(sols.length > 1 ? `Bước 3: vậy ô trống có thể là ${listVi(sols)}.` : `Bước 3: vậy ô trống là ${sols[0]}.`);
+    return closing(e, sols, o, lines);
+  }
+
+  /* Dự phòng cho dạng lạ: thử từng số (chỉ là mẹo cuối) */
+  function explainTrial(e, all, forced) {
+    const sols = solutions({ e }).map((x) => x[0]);
+    if (all) {
+      const last = Math.min(MAXN, Math.max(...sols) + 1);
+      const lines = ['Xét lần lượt từng số, bắt đầu từ 0.'];
+      for (let v = 0; v <= last; v++) {
+        const t = tryLine(e, v);
+        lines.push(`Số ${v}: ${t.lines.join(' ')} ${t.verdict}`.replace(/\.\s*$/, '') + (t.ok ? '. Được.' : '. Không được.'));
+      }
+      lines.push(`Vậy các số cần điền là: ${sols.join(', ')}.`);
+      return lines;
+    }
     const v = forced !== undefined ? forced : sols[0];
     const t = tryLine(e, v);
-    const out = [`Thử số ${v}:`].concat(t.lines, [t.verdict + ' Đúng rồi!', `Vậy điền số ${v}.`]);
-    if (forced === undefined && sols.length > 1) out.push(`Các số ${sols.join(', ')} đều đúng nhé.`);
-    return out;
+    return [`Số ${v}:`].concat(t.lines, [t.verdict + ' Đúng rồi!', `Vậy điền số ${v}.`]);
   }
 
   function explainThree(q) {
@@ -232,10 +357,10 @@
     const m = model(q);
     if (n >= 3) {
       return [
-        'Bắt đầu với 0 và 1: 0 + 1 = 1.',
-        `Còn thiếu: ${n} - 1 = ${n - 1}.`,
-        `Vậy 0 + 1 + ${n - 1} = ${n}.`,
-        `Ba số 0, 1, ${n - 1} khác nhau. Đúng yêu cầu!`,
+        'Bước 1: chọn hai số nhỏ, khác nhau là 0 và 1, điền vào hai ô đầu.',
+        'Bước 2: 0 + 1 = 1.',
+        `Bước 3: còn thiếu bao nhiêu để được ${n}? ${n} - 1 = ${n - 1}. Điền ${n - 1} vào ô cuối.`,
+        `Bước 4: kiểm tra: 0 + 1 + ${n - 1} = ${n}, tổng đúng. Ba số 0, 1, ${n - 1} khác nhau. Đúng yêu cầu!`,
       ];
     }
     return [`Ví dụ: ${m.join(' + ')} = ${n}.`];
@@ -266,10 +391,10 @@
     { id: 'lon-be', name: 'Số lớn nhất, số bé nhất', color: '#1E7FD6', tip: 'So từng cặp số, giữ lại số lớn hơn hoặc bé hơn, rồi so tiếp với số sau.' },
     { id: 'sap-xep', name: 'Sắp xếp thứ tự', color: '#0E9171', tip: 'Gạch chân chữ đứng trước. Từ bé đến lớn thì viết số bé nhất trước. Từ lớn đến bé thì viết số lớn nhất trước.' },
     { id: 'so-sanh', name: 'So sánh hai phép tính', color: '#2E862C', tip: 'Tính vế trái, tính vế phải, viết kết quả nhỏ ở dưới, so sánh rồi mới điền dấu.' },
-    { id: 'chuoi', name: 'Tìm số trong chuỗi so sánh', color: '#6A4BD8', tip: 'Thử lần lượt từng số, tính phép tính ở giữa, rồi xem kết quả có nằm giữa hai số hai bên không.' },
-    { id: 'o-trong', name: 'Điền số vào ô trống', color: '#D23C82', tip: 'Thử số 0 trước, rồi 1, 2. Điền xong phải tính lại một lần để kiểm tra.' },
+    { id: 'chuoi', name: 'Tìm số trong chuỗi so sánh', color: '#6A4BD8', tip: 'Bước 1: tìm các số nằm giữa hai số hai bên. Bước 2: tìm ô trống để phép tính ra đúng các số đó. Bước 3: tính lại để kiểm tra.' },
+    { id: 'o-trong', name: 'Điền số vào ô trống', color: '#D23C82', tip: 'Bước 1: coi như dấu bằng để tìm ô trống. Bước 2: xem đề cần lớn hơn hay bé hơn, rồi chọn số. Bước 3: tính lại để kiểm tra.' },
     { id: 'loi-van', name: 'Bài toán có lời văn', color: '#00809F', tip: 'Thêm, tất cả, cả hai là phép cộng. Bay mất, ăn hết, bay đi, còn lại là phép trừ.' },
-    { id: 'ba-so', name: 'Ba số khác nhau', color: '#D2601A', tip: 'Bắt đầu thử với 0 và 1. Kiểm tra tổng có đúng không, và không có hai số nào giống nhau.' },
+    { id: 'ba-so', name: 'Ba số khác nhau', color: '#D2601A', tip: 'Chọn hai số nhỏ khác nhau như 0 và 1, tính xem còn thiếu bao nhiêu rồi điền vào ô cuối. Kiểm tra tổng và xem ba số có khác nhau không.' },
   ];
 
   /* ---------- Câu hỏi: viết tắt ---------- */

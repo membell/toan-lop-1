@@ -51,7 +51,7 @@
       } },
     { say: 'Không còn cái nào. 9 − 9 = 0. Số nào trừ đi chính nó cũng bằng 0.',
       run: async (s) => { s.q('#e2w').innerHTML = A.ex('9 - 9 = 0', '', 'pop'); await s.wait(2000); s.add(`<p class="rule pop">Số nào trừ chính nó thì bằng 0</p>`, '.col'); } },
-    { say: 'Thử bài này: 7 − ... = 7. Kết quả vẫn là 7, tức là không bớt gì cả. Vậy điền số 0.',
+    { say: 'Bài này: 7 − ... = 7. 7 bớt đi mấy mà vẫn còn 7? Không bớt gì cả, tức là bớt 0. Vậy điền số 0.',
       run: async (s) => { s.set(`<div class="col">${A.ex('7 - _ = 7', 'e3', 'pop xl')}</div>`); s.on('#e3 .bx', 'pulse'); await s.wait(4600); s.fill('#e3', 2, 0, 'ok'); } },
     { say: 'Còn bài ... + 0 = 5. Cộng thêm 0 thì số vẫn giữ nguyên, nên số cần điền là 5.',
       run: async (s) => { s.set(`<div class="col">${A.ex('_ + 0 = 5', 'e4', 'pop xl')}</div>`); s.on('#e4 .bx', 'pulse'); await s.wait(3600); s.fill('#e4', 0, 5, 'ok'); s.cheer(); } },
@@ -127,42 +127,77 @@
   L['chuoi'] = [
     { say: 'Bài: 4 < 8 − ... < 8. Nghĩa là kết quả của 8 − ... phải lớn hơn 4 và bé hơn 8.',
       run: async (s) => { s.set(`<div class="col">${A.ex('4 < 8 - _ < 8', 'e1', 'pop')}${A.numline(0, 10, 'n1')}</div>`); s.hi('#e1', [2, 3, 4]); await s.wait(3200); s.fence('#n1', 4); s.fence('#n1', 8); } },
-    { say: 'Trên tia số, kết quả phải nằm giữa 4 và 8. Đó là 5, 6 hoặc 7.',
-      run: async (s) => { s.hi('#e1', []); await s.wait(1800); for (const v of [5, 6, 7]) { s.on(`#n1 [data-v="${v}"]`, 'zone'); await s.wait(350); } } },
-    { say: 'Thử đáp án 5: 8 − 5 = 3. Số 3 không nằm giữa 4 và 8. Sai rồi.',
-      run: async (s) => { s.fill('#e1', 4, 5, 'try'); await s.wait(1600); s.hop('#n1', 3, false); } },
-    { say: 'Thử đáp án 0: 8 − 0 = 8. Số 8 không bé hơn 8. Cũng sai.',
-      run: async (s) => { s.fill('#e1', 4, 0, 'try'); await s.wait(1600); s.hop('#n1', 8, false); } },
-    { say: 'Thử đáp án 2: 8 − 2 = 6. Số 6 lớn hơn 4 và bé hơn 8. Đúng rồi! Điền số 2.',
-      run: async (s) => { s.fill('#e1', 4, 2, 'try'); await s.wait(1600); s.hop('#n1', 6, true); await s.wait(2600); s.fill('#e1', 4, 2, 'ok'); s.cheer(); } },
-    { say: 'Mẹo: tính phép tính ở giữa trước, rồi xem kết quả có nằm giữa hai số hai bên không.',
-      run: async (s) => { s.add(`<p class="rule pop">Tính phép ở giữa → xem có nằm giữa hai số không</p>`, '.col'); } },
+    { say: 'Bước 1: tìm kết quả. Trên tia số, các số lớn hơn 4 và bé hơn 8 là 5, 6 và 7.',
+      run: async (s) => { s.hi('#e1', []); s.add(`<span class="step-tag pop">Bước 1: tìm kết quả</span>`, '.col'); await s.wait(2600); for (const v of [5, 6, 7]) { s.on(`#n1 [data-v="${v}"]`, 'zone'); await s.wait(500); } } },
+    { say: 'Bước 2: tìm ô trống. 8 bớt đi mấy thì còn 5? Lấy 8 − 5 = 3. Vậy 8 − 3 = 5.',
+      run: async (s) => {
+        s.set(`<div class="col">${A.ex('4 < 8 - _ < 8', 'e1', '')}<span class="step-tag pop">Bước 2: tìm ô trống</span><div class="ways" id="w"></div></div>`);
+        s.add(A.ex('8 - _ = 5', 'w5', 'sm pop'), '#w'); s.on('#w5 .bx', 'pulse');
+        await s.wait(4200); s.fill('#w5', 2, 3, 'ok');
+      } },
+    { say: 'Làm tương tự: 8 − 2 = 6, và 8 − 1 = 7. Vậy ô trống có thể là 3, 2 hoặc 1.',
+      run: async (s) => {
+        s.add(A.ex('8 - _ = 6', 'w6', 'sm pop'), '#w'); await s.wait(1200); s.fill('#w6', 2, 2, 'ok');
+        await s.wait(900); s.add(A.ex('8 - _ = 7', 'w7', 'sm pop'), '#w'); await s.wait(1200); s.fill('#w7', 2, 1, 'ok');
+      } },
+    { say: 'Bước 3: chọn đáp án. Đề cho các số 5, 0, 2, 4. Chỉ có số 2 nằm trong các số 3, 2, 1. Vậy chọn 2.',
+      run: async (s) => {
+        const tag = s.q('.step-tag'); if (tag) tag.textContent = 'Bước 3: chọn đáp án';
+        s.add(`<div class="chips" id="ch">${[5, 0, 2, 4].map((n) => `<span class="chip pop" data-v="${n}">${n}</span>`).join('')}</div>`, '.col');
+        await s.wait(4600);
+        for (const v of [5, 0, 4]) { s.on(`#ch [data-v="${v}"]`, 'bad'); await s.wait(350); }
+        s.on('#ch [data-v="2"]', 'ok'); s.fill('#e1', 4, 2, 'ok');
+      } },
+    { say: 'Bước 4: kiểm tra lại. 8 − 2 = 6. Số 6 lớn hơn 4 và bé hơn 8. Đúng rồi!',
+      run: async (s) => {
+        s.set(`<div class="col">${A.ex('4 < 8 - 2 < 8', 'e2', 'pop')}${A.numline(0, 10, 'n2')}</div>`);
+        s.fence('#n2', 4); s.fence('#n2', 8);
+        await s.wait(1600); s.sub('#e2', 2, 4, 6); await s.wait(900); s.hop('#n2', 6, true); s.cheer();
+      } },
+    { say: 'Nhớ 3 bước nhé: tìm các số ở giữa, tìm ô trống, rồi tính lại để kiểm tra.',
+      run: async (s) => { s.add(`<p class="rule pop">① Tìm các số ở giữa → ② Tìm ô trống → ③ Tính lại kiểm tra</p>`, '.col'); } },
+    { say: 'Mẹo cuối: nếu bí quá, con có thể thay từng đáp án vào rồi tính. Nhưng làm theo 3 bước thì chắc chắn hơn nhiều.',
+      run: async (s) => { s.add(`<p class="rule soft pop">Mẹo cuối: thay từng đáp án vào rồi tính</p>`, '.col'); } },
   ];
 
   L['o-trong'] = [
-    { say: 'Ô trống là số mình cần tìm. Bài đầu tiên: ô trống cộng 5 bé hơn 6.',
+    { say: 'Ô trống là số mình cần tìm. Trước hết là bài có dấu bằng: ... + 3 = 7.',
+      run: async (s) => { s.set(`<div class="col">${A.ex('_ + 3 = 7', 'e0', 'pop xl')}<div class="row" id="ap"></div></div>`); s.on('#e0 .bx', 'pulse'); } },
+    { say: '7 gồm 3 và mấy? Có 7 quả táo, tách ra 3 quả. Phần còn lại là 4 quả. Vậy 7 − 3 = 4, điền số 4.',
+      run: async (s) => {
+        s.q('#ap').innerHTML = `<div class="plate-row">${A.objs('apple', 3, RED, 'pop')}</div><div class="plate-row" id="g4">${A.objs('apple', 4, GREEN, 'pop', 3)}</div>`;
+        await s.wait(3600); await s.count('#g4 .ob', 450); await s.wait(500); s.fill('#e0', 0, 4, 'ok');
+      } },
+    { say: 'Bài có dấu trừ: 9 − ... = 5. 9 bớt đi mấy thì còn 5? Lấy 9 − 5 = 4. Điền số 4.',
+      run: async (s) => { s.set(`<div class="col">${A.ex('9 - _ = 5', 'e5', 'pop xl')}</div>`); s.on('#e5 .bx', 'pulse'); await s.wait(5200); s.fill('#e5', 2, 4, 'ok'); } },
+    { say: 'Bây giờ là bài có dấu bé hơn: ... + 5 < 6. Mình làm theo 3 bước nhé.',
       run: async (s) => { s.set(`<div class="col">${A.ex('_ + 5 < 6', 'e1', 'pop xl')}</div>`); s.on('#e1 .bx', 'pulse'); } },
-    { say: 'Mẹo: thử số 0 trước. 0 + 5 = 5. 5 bé hơn 6. Đúng rồi!',
-      run: async (s) => { await s.wait(1300); s.fill('#e1', 0, 0, 'try'); await s.wait(800); s.sub('#e1', 0, 2, 5); await s.wait(1700); s.add(A.mark(true), '#e1'); } },
-    { say: 'Thử tiếp số 1: 1 + 5 = 6. 6 không bé hơn 6. Sai. Vậy chỉ điền được số 0.',
+    { say: 'Bước 1: coi như dấu bằng. ... + 5 = 6. 6 gồm 5 và 1, vậy số đó là 1.',
+      run: async (s) => { s.add(`<span class="step-tag pop">Bước 1: coi như dấu bằng</span>`, '.col'); s.add(A.ex('_ + 5 = 6', 'e1b', 'sm pop'), '.col'); await s.wait(4200); s.fill('#e1b', 0, 1, 'try'); } },
+    { say: 'Bước 2: đề cần kết quả bé hơn 6. Ô trống càng bé thì kết quả càng bé, nên ô trống phải bé hơn 1. Số bé hơn 1 là 0.',
+      run: async (s) => { s.add(`<span class="step-tag pop">Bước 2: bé hơn 1</span>`, '.col'); await s.wait(7400); s.fill('#e1', 0, 0, 'ok'); } },
+    { say: 'Bước 3: kiểm tra. 0 + 5 = 5. 5 bé hơn 6. Đúng rồi!',
+      run: async (s) => { await s.wait(900); s.sub('#e1', 0, 2, 5); await s.wait(1800); s.add(A.mark(true), '#e1'); s.cheer(); } },
+    { say: 'Bài ... − 3 > 6. Bước 1: coi như dấu bằng: ... − 3 = 6. Số nào bớt đi 3 thì còn 6? Lấy 6 + 3 = 9.',
+      run: async (s) => { s.set(`<div class="col">${A.ex('_ - 3 > 6', 'e2', 'pop xl')}${A.ex('_ - 3 = 6', 'e2b', 'sm pop d3')}</div>`); await s.wait(6200); s.fill('#e2b', 0, 9, 'try'); } },
+    { say: 'Bước 2: đề cần kết quả lớn hơn 6, nên ô trống phải lớn hơn 9. Trong phạm vi 10, đó là số 10. Kiểm tra: 10 − 3 = 7, lớn hơn 6. Đúng!',
+      run: async (s) => { await s.wait(5200); s.fill('#e2', 0, 10, 'ok'); await s.wait(2000); s.sub('#e2', 0, 2, 7); await s.wait(1400); s.add(A.mark(true), '#e2'); } },
+    { say: 'Chú ý bài có ô trống đứng sau dấu trừ: 7 − ... > 4. Coi như dấu bằng: 7 − 3 = 4, vậy số đó là 3.',
       run: async (s) => {
-        s.qa('#e1 .mark, #e1 .sub').forEach((x) => x.remove());
-        s.fill('#e1', 0, 1, 'bad'); s.sub('#e1', 0, 2, 6); await s.wait(2600); s.add(A.mark(false), '#e1');
-        await s.wait(2200); s.qa('#e1 .mark, #e1 .sub').forEach((x) => x.remove()); s.fill('#e1', 0, 0, 'ok');
+        s.set(`<div class="col">${A.ex('7 - _ > 4', 'e3', 'pop')}${A.ex('7 - _ = 4', 'e3b', 'sm pop d3')}<div class="chips" id="ch">${[0, 1, 2, 3, 4, 5].map((n) => `<span class="chip" data-v="${n}">${n}</span>`).join('')}</div></div>`);
+        await s.wait(5400); s.fill('#e3b', 2, 3, 'try');
       } },
-    { say: 'Bài thứ hai: ô trống trừ 3 lớn hơn 6. Cần một số trừ đi 3 mà vẫn lớn hơn 6.',
-      run: async (s) => { s.set(`<div class="col">${A.ex('_ - 3 > 6', 'e2', 'pop xl')}</div>`); s.on('#e2 .bx', 'pulse'); } },
-    { say: 'Phép trừ mà cần kết quả lớn thì thử số lớn trước. 10 − 3 = 7. 7 lớn hơn 6. Đúng! Điền 10.',
-      run: async (s) => { await s.wait(2600); s.fill('#e2', 0, 10, 'try'); await s.wait(700); s.sub('#e2', 0, 2, 7); await s.wait(2000); s.fill('#e2', 0, 10, 'ok'); s.add(A.mark(true), '#e2'); } },
-    { say: 'Điền xong, con luôn tính lại một lần để kiểm tra nhé.',
-      run: async (s) => { s.add(`<p class="rule pop">Điền xong → tính lại để kiểm tra</p>`, '.col'); } },
-    { say: 'Có bài yêu cầu điền tất cả các số có thể, như ô trống cộng 2 bé hơn 5. Thử 0, 1, 2 đều đúng. Thử 3 thì 3 + 2 = 5, không bé hơn 5. Vậy các số là 0, 1, 2.',
+    { say: 'Muốn còn lại nhiều hơn 4 thì phải bớt đi ít hơn 3. Vậy các số cần điền là 0, 1 và 2.',
       run: async (s) => {
-        s.set(`<div class="col">${A.ex('_ + 2 < 5', 'e3', 'pop')}<div class="chips" id="ch">${[0, 1, 2, 3, 4].map((n) => `<span class="chip" data-v="${n}">${n}</span>`).join('')}</div></div>`);
-        await s.wait(4400);
-        for (const v of [0, 1, 2]) { s.on(`#ch [data-v="${v}"]`, 'ok'); await s.wait(700); }
-        await s.wait(600); s.on('#ch [data-v="3"]', 'bad'); await s.wait(3000); s.on('#ch [data-v="4"]', 'bad'); s.cheer();
+        await s.wait(3400);
+        for (const v of [0, 1, 2]) { s.on(`#ch [data-v="${v}"]`, 'ok'); await s.wait(600); }
+        for (const v of [3, 4, 5]) s.on(`#ch [data-v="${v}"]`, 'bad');
+        s.cheer();
       } },
+    { say: 'Nhớ 3 bước: coi như dấu bằng để tìm số, xem đề cần lớn hơn hay bé hơn, rồi tính lại để kiểm tra.',
+      run: async (s) => { s.set(`<div class="col"><p class="rule pop">① Coi như dấu bằng → tìm số</p><p class="rule pop d2">② Cần lớn hơn hay bé hơn số đó?</p><p class="rule pop d3">③ Tính lại để kiểm tra</p></div>`); } },
+    { say: 'Mẹo cuối: nếu bí quá, con có thể thay từng số vào rồi tính. Nhưng làm theo 3 bước thì nhanh và chắc hơn nhiều.',
+      run: async (s) => { s.add(`<p class="rule soft pop">Mẹo cuối: thay từng số vào rồi tính</p>`, '.col'); } },
   ];
 
   L['loi-van'] = [
@@ -191,11 +226,11 @@
   L['ba-so'] = [
     { say: 'Bài: tìm 3 số khác nhau điền vào ô trống, cộng lại bằng 6. Khác nhau nghĩa là không có hai số nào giống nhau.',
       run: async (s) => { s.set(`<div class="col">${A.ex('_ + _ + _ = 6', 'e1', 'pop xl')}</div>`); s.on('#e1 .bx', 'pulse'); } },
-    { say: 'Mẹo: bắt đầu với 0 và 1. Điền 0 vào ô thứ nhất, 1 vào ô thứ hai.',
+    { say: 'Bước 1: chọn hai số nhỏ, khác nhau là 0 và 1. Điền 0 vào ô thứ nhất, 1 vào ô thứ hai.',
       run: async (s) => { await s.wait(2400); s.fill('#e1', 0, 0, 'ok'); await s.wait(1400); s.fill('#e1', 2, 1, 'ok'); } },
-    { say: '0 + 1 = 1. Còn thiếu bao nhiêu để được 6? 6 − 1 = 5. Điền 5 vào ô cuối.',
+    { say: 'Bước 2: 0 + 1 = 1. Còn thiếu bao nhiêu để được 6? 6 − 1 = 5. Điền 5 vào ô cuối.',
       run: async (s) => { s.hi('#e1', [0, 1, 2]); await s.wait(800); s.sub('#e1', 0, 2, 1); await s.wait(4200); s.hi('#e1', []); s.fill('#e1', 4, 5, 'ok'); } },
-    { say: 'Kiểm tra hai việc. Một: 0 + 1 + 5 = 6, tổng đúng. Hai: 0, 1, 5 là ba số khác nhau. Tuyệt!',
+    { say: 'Bước 3: kiểm tra hai việc. Một: 0 + 1 + 5 = 6, tổng đúng. Hai: 0, 1, 5 là ba số khác nhau. Tuyệt!',
       run: async (s) => { s.add(`<div class="checks"><span class="pop d3">${A.mark(true)} Tổng bằng 6</span><span class="pop" style="--i:12">${A.mark(true)} 0, 1, 5 khác nhau</span></div>`, '.col'); s.cheer(); } },
     { say: 'Cách khác cũng đúng, ví dụ 1 + 2 + 3 = 6.',
       run: async (s) => { s.set(`<div class="col">${A.ex('1 + 2 + 3 = 6', '', 'pop xl')}</div>`); } },
